@@ -1,5 +1,5 @@
 {% load lesson_extras %}
-<article class="task" id="task-{{ task.slug }}" data-task data-url="{% url 'school:check_task' task.slug %}">
+<article class="task" id="task-{{ task.slug }}">
   <header class="task-head">
     <span class="task-num">{{ task.number }}</span>
     <h3>{{ task.title }}</h3>
@@ -8,23 +8,12 @@
 
   <div class="task-prompt">{{ task.prompt|inline_md }}</div>
 
-  <label for="answer-{{ task.slug }}">Ответ</label>
-  <textarea id="answer-{{ task.slug }}" class="answer" rows="3" spellcheck="false"
-            placeholder="Напишите ответ…">{{ task.starter }}</textarea>
+  {% if task.hint %}
+    <p class="task-hint"><span>Подсказка.</span> {{ task.hint|inline_md }}</p>
+  {% endif %}
 
-  <div class="task-actions">
-    <button type="button" class="button check">Проверить</button>
-    {% if task.hint %}
-      <details class="inline">
-        <summary>Подсказка</summary>
-        <p>{{ task.hint|inline_md }}</p>
-      </details>
-    {% endif %}
-    <details class="inline">
-      <summary>Решение</summary>
-      <pre class="solution"><code>{{ task.solution }}</code></pre>
-    </details>
+  <div class="solution-block">
+    <div class="solution-label">Решение</div>
+    <pre class="solution"><code>{{ task.solution }}</code></pre>
   </div>
-
-  <p class="feedback" aria-live="polite"></p>
 </article>

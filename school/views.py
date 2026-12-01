@@ -1,16 +1,10 @@
-import json
-
-from django.http import Http404, HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import render
-from django.views.decorators.csrf import ensure_csrf_cookie
-from django.views.decorators.http import require_POST
 
-from .checks import evaluate
-from .content import LEVELS, LESSONS, TOTAL_LESSONS, TOTAL_MINUTES, TOTAL_TASKS, get_lesson, get_task, tasks_for
+from .content import LEVELS, LESSONS, TOTAL_LESSONS, TOTAL_MINUTES, TOTAL_TASKS, tasks_for
 from .render import render_theory
 
 
-@ensure_csrf_cookie
 def home(request):
     modules = []
     for module in LEVELS:
@@ -34,9 +28,8 @@ def home(request):
     )
 
 
-@ensure_csrf_cookie
 def lesson_detail(request, slug):
-    item = get_lesson(slug)
+    item = next((row for row in LESSONS if row["lesson"]["slug"] == slug), None)
     if item is None:
         raise Http404("Урок не найден")
 
@@ -64,18 +57,15 @@ def lesson_detail(request, slug):
     )
 
 
-@ensure_csrf_cookie
 def practice(request):
-    groups = []
-    for item in LESSONS:
-        tasks = tasks_for(item["lesson"])
-        groups.append(
-            {
-                "level": item["level"],
-                "lesson": item["lesson"],
-                "tasks": tasks,
-            }
-        )
+    groups = [
+        {
+            "level": item["level"],
+            "lesson": item["lesson"],
+            "tasks": tasks_for(item["lesson"]),
+        }
+        for item in LESSONS
+    ]
     return render(
         request,
         "school/practice.html",
@@ -85,22 +75,6 @@ def practice(request):
             "total_lessons": TOTAL_LESSONS,
         },
     )
-
-
-@require_POST
-def check_task(request, slug):
-    item = get_task(slug)
-    if item is None:
-        raise Http404("Задача не найдена")
-
-    try:
-        payload = json.loads(request.body.decode("utf-8") or "{}")
-    except (ValueError, UnicodeDecodeError):
-        return JsonResponse({"ok": False, "message": "Не удалось прочитать ответ."}, status=400)
-
-    answer = str(payload.get("answer", ""))[:5000]
-    ok, message = evaluate(item["task"], answer)
-    return JsonResponse({"ok": ok, "message": message})
 
 
 def robots_txt(request):

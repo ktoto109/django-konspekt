@@ -46,9 +46,3 @@ for _item in LESSONS:
                 "task": _task,
             }
         )
-
-TASK_INDEX = {item["task"]["slug"]: item for item in TASKS}
-
-
-def get_task(slug):
-    return TASK_INDEX.get(slug)

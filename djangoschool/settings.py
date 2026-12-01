@@ -79,5 +79,4 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-CSRF_COOKIE_HTTPONLY = False
 X_FRAME_OPTIONS = "DENY"

@@ -1,10 +1,7 @@
-import json
-
-from django.test import Client, TestCase
+from django.test import TestCase
 from django.urls import reverse
 
-from .checks import evaluate
-from .content import get_task, LESSONS, TASKS
+from .content import LESSONS, TASKS
 
 
 class ContentTests(TestCase):
@@ -12,16 +9,15 @@ class ContentTests(TestCase):
         self.assertEqual(len(LESSONS), 15)
         self.assertEqual(len(TASKS), 45)
 
-    def test_every_solution_passes(self):
+    def test_content_is_filled(self):
+        for item in LESSONS:
+            lesson = item["lesson"]
+            self.assertTrue(lesson["theory"], lesson["slug"])
+            self.assertTrue(lesson["tasks"], lesson["slug"])
         for item in TASKS:
             task = item["task"]
-            ok, message = evaluate(task, task["solution"])
-            self.assertTrue(ok, f"{task['slug']}: {message}")
-
-    def test_empty_and_wrong_answers_rejected(self):
-        task = get_task("how-django-works-1")["task"]
-        self.assertFalse(evaluate(task, "   ")[0])
-        self.assertFalse(evaluate(task, "model view")[0])
+            self.assertTrue(task["prompt"], task["slug"])
+            self.assertTrue(task["solution"], task["slug"])
 
 
 class PageTests(TestCase):
@@ -36,6 +32,12 @@ class PageTests(TestCase):
             response = self.client.get(reverse("school:lesson", args=[lesson["slug"]]))
             self.assertEqual(response.status_code, 200, lesson["slug"])
             self.assertContains(response, lesson["title"])
+            self.assertContains(response, "Решение")
+
+    def test_solution_is_shown(self):
+        response = self.client.get(reverse("school:lesson", args=["how-django-works"]))
+        self.assertContains(response, "Model, View, Template")
+        self.assertNotContains(response, "<textarea")
 
     def test_practice(self):
         response = self.client.get(reverse("school:practice"))
@@ -50,34 +52,3 @@ class PageTests(TestCase):
         response = self.client.get("/robots.txt")
         self.assertEqual(response.status_code, 200)
         self.assertIn("Disallow: /admin/", response.content.decode())
-
-
-class CheckApiTests(TestCase):
-    def test_wrong_answer(self):
-        task = get_task("how-django-works-1")["task"]
-        response = self.client.post(
-            reverse("school:check_task", args=[task["slug"]]),
-            data=json.dumps({"answer": "неправильно"}),
-            content_type="application/json",
-        )
-        self.assertEqual(response.status_code, 200)
-        self.assertFalse(response.json()["ok"])
-
-    def test_right_answer(self):
-        task = get_task("how-django-works-1")["task"]
-        response = self.client.post(
-            reverse("school:check_task", args=[task["slug"]]),
-            data=json.dumps({"answer": task["solution"]}),
-            content_type="application/json",
-        )
-        self.assertTrue(response.json()["ok"])
-
-    def test_csrf_required(self):
-        task = get_task("how-django-works-1")["task"]
-        client = Client(enforce_csrf_checks=True)
-        response = client.post(
-            reverse("school:check_task", args=[task["slug"]]),
-            data=json.dumps({"answer": task["solution"]}),
-            content_type="application/json",
-        )
-        self.assertEqual(response.status_code, 403)
