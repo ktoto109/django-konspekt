@@ -1,4 +1,4 @@
-"""Превращает блоки контента в безопасный HTML."""
+"""Превращает блоки контента в HTML."""
 
 import re
 
@@ -18,8 +18,7 @@ def _link(match):
 
 def inline(text):
     """Мини-разметка: `код`, **жирный**, [ссылка](/url)."""
-    text = str(text)
-    parts = text.split("`")
+    parts = str(text).split("`")
     out = []
     for index, part in enumerate(parts):
         if index % 2 == 1:
@@ -33,19 +32,12 @@ def inline(text):
 
 
 def _code_block(block):
-    lang = block.get("lang") or "python"
-    hljs_lang = {"text": "plaintext", "console": "plaintext"}.get(lang, lang)
-    title = inline(block.get("title")) if block.get("title") else ""
-    head = (
-        '<div class="code-head">'
-        f'<span class="code-title">{title or lang}</span>'
-        '<button type="button" class="code-copy" data-copy aria-label="Скопировать код">копировать</button>'
-        "</div>"
-    )
+    title = block.get("title", "")
+    caption = f'<div class="code-title">{inline(title)}</div>' if title else ""
     return (
-        f'<figure class="code-block">{head}'
-        f'<pre><code class="language-{escape(hljs_lang)}">{escape(block.get("code", ""))}</code></pre>'
-        "</figure>"
+        f'<figure class="code-block">{caption}'
+        f'<pre><code class="language-{escape(block.get("lang", "python"))}">'
+        f'{escape(block.get("code", ""))}</code></pre></figure>'
     )
 
 
@@ -56,15 +48,13 @@ def _note(block):
         "tip": "Совет",
         "warn": "Важно",
         "danger": "Ошибка",
-        "good": "Хорошая практика",
+        "good": "Практика",
     }
-    icons = {"info": "i", "tip": "★", "warn": "!", "danger": "×", "good": "✓"}
     title = block.get("title") or titles.get(tone, "Справка")
     return (
         f'<aside class="note note-{escape(tone)}">'
-        f'<span class="note-icon" aria-hidden="true">{icons.get(tone, "i")}</span>'
-        f'<div class="note-body"><p class="note-title">{inline(title)}</p>'
-        f'<p>{inline(block.get("text", ""))}</p></div></aside>'
+        f'<div class="note-title">{inline(title)}</div>'
+        f"<p>{inline(block.get('text', ''))}</p></aside>"
     )
 
 
@@ -74,10 +64,9 @@ def _table(block):
         "<tr>" + "".join(f"<td>{inline(cell)}</td>" for cell in row) + "</tr>"
         for row in block.get("rows", [])
     )
-    caption = f'<caption>{inline(block["title"])}</caption>' if block.get("title") else ""
     return (
-        '<div class="table-wrap"><table class="content-table">'
-        f"{caption}<thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>"
+        '<div class="table-wrap"><table>'
+        f"<thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>"
     )
 
 
@@ -85,33 +74,27 @@ def render_theory(blocks):
     """Возвращает (html, оглавление)."""
     parts = []
     toc = []
-    section = 0
     for index, block in enumerate(blocks):
         kind = block.get("type")
         if kind == "h":
-            section += 1
-            anchor = f"sec-{index}"
-            toc.append({"id": anchor, "text": block.get("text", ""), "num": f"{section:02d}"})
-            parts.append(
-                f'<h2 id="{anchor}" class="section-title">'
-                f'<span class="section-num">{section:02d}</span>'
-                f'<span>{inline(block.get("text", ""))}</span></h2>'
-            )
+            anchor = f"section-{index}"
+            toc.append({"id": anchor, "text": block.get("text", "")})
+            parts.append(f'<h2 id="{anchor}">{inline(block.get("text", ""))}</h2>')
         elif kind == "p":
-            parts.append(f'<p class="prose">{inline(block.get("text", ""))}</p>')
+            parts.append(f"<p>{inline(block.get('text', ''))}</p>")
         elif kind == "code":
             parts.append(_code_block(block))
         elif kind == "note":
             parts.append(_note(block))
         elif kind == "ul":
             items = "".join(f"<li>{inline(item)}</li>" for item in block.get("items", []))
-            parts.append(f'<ul class="prose-list">{items}</ul>')
+            parts.append(f"<ul>{items}</ul>")
         elif kind == "ol":
             items = "".join(f"<li>{inline(item)}</li>" for item in block.get("items", []))
-            parts.append(f'<ol class="prose-list prose-ordered">{items}</ol>')
+            parts.append(f"<ol>{items}</ol>")
         elif kind == "table":
             parts.append(_table(block))
         elif kind == "quote":
-            author = f'<cite>{inline(block["author"])}</cite>' if block.get("author") else ""
-            parts.append(f'<blockquote class="prose-quote">{inline(block.get("text", ""))}{author}</blockquote>')
+            author = f"<cite>{inline(block['author'])}</cite>" if block.get("author") else ""
+            parts.append(f'<blockquote>{inline(block.get("text", ""))}{author}</blockquote>')
     return mark_safe("\n".join(parts)), toc

@@ -7,7 +7,6 @@ register = template.Library()
 
 @register.filter
 def inline_md(value):
-    """Мини-разметка для условий задач и подсказок."""
     return inline(value)
 
 
@@ -21,18 +20,7 @@ def difficulty_dots(value):
 
 
 @register.filter
-def percent_of(part, total):
-    try:
-        part = int(part)
-        total = int(total)
-    except (TypeError, ValueError):
-        return 0
-    return round(part * 100 / total) if total else 0
-
-
-@register.filter
 def ru_plural(value, variants):
-    """Русская форма множественного числа: 'урок,урока,уроков'."""
     forms = [item.strip() for item in str(variants).split(",")]
     if len(forms) != 3:
         return forms[0] if forms else ""

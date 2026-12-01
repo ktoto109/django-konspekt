@@ -1,39 +1,30 @@
 {% load lesson_extras %}
-<article class="task-card{% if task.is_solved %} is-solved{% endif %}"
-         data-task-card
-         data-check-url="{% url 'school:api_task_check' task.id %}"
-         {% if task.is_solved %}data-solved="1"{% endif %}>
-  <header class="task-card-head">
-    <div class="task-heading">
-      <span class="task-index">{{ index|stringformat:"02d" }}</span>
-      <h3>{{ task.title }}</h3>
-    </div>
+<article class="task" id="task-{{ task.slug }}" data-task data-url="{% url 'school:check_task' task.slug %}">
+  <header class="task-head">
+    <span class="task-num">{{ task.number }}</span>
+    <h3>{{ task.title }}</h3>
     <span class="difficulty" title="Сложность {{ task.difficulty }} из 3">{{ task.difficulty|difficulty_dots }}</span>
   </header>
 
   <div class="task-prompt">{{ task.prompt|inline_md }}</div>
 
-  <label class="field-label" for="answer-{{ task.id }}">Ваш ответ</label>
-  <textarea class="task-input" id="answer-{{ task.id }}" rows="{% if task.solution|length > 90 %}5{% else %}3{% endif %}"
-            spellcheck="false" autocomplete="off"
+  <label for="answer-{{ task.slug }}">Ответ</label>
+  <textarea id="answer-{{ task.slug }}" class="answer" rows="3" spellcheck="false"
             placeholder="Напишите ответ…">{{ task.starter }}</textarea>
 
   <div class="task-actions">
-    <button type="button" class="btn btn-primary btn-sm js-task-check">Проверить</button>
+    <button type="button" class="button check">Проверить</button>
     {% if task.hint %}
-      <details class="inline-details task-hint">
+      <details class="inline">
         <summary>Подсказка</summary>
-        <div class="details-body">{{ task.hint|inline_md }}</div>
+        <p>{{ task.hint|inline_md }}</p>
       </details>
     {% endif %}
-    <details class="inline-details task-solution">
+    <details class="inline">
       <summary>Решение</summary>
-      <div class="details-body">
-        <pre class="mini-code"><code class="language-python">{{ task.solution }}</code></pre>
-      </div>
+      <pre class="solution"><code>{{ task.solution }}</code></pre>
     </details>
-    <span class="task-state" data-task-state>{% if task.is_solved %}Решено ✓{% endif %}</span>
   </div>
 
-  <div class="task-feedback" data-task-feedback role="status" aria-live="polite"></div>
+  <p class="feedback" aria-live="polite"></p>
 </article>

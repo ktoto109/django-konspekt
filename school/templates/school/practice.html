@@ -1,81 +1,35 @@
 {% extends "school/base.html" %}
 {% load lesson_extras %}
 
-{% block title %}Практика — задачи по Django с проверкой{% endblock %}
-
-{% block description %}Задачи по Django в стиле code.mu: команды, маршруты, модели, ORM и формы с мгновенной проверкой ответа.{% endblock %}
+{% block title %}Все задачи — Django{% endblock %}
 
 {% block content %}
-  <header class="practice-hero">
-    <div>
-      <p class="eyebrow">Практикум</p>
-      <h1>Задачи по Django</h1>
-      <p class="lead">
-        {{ total_count }} {{ total_count|ru_plural:"задача,задачи,задач" }} по всем урокам. Введите ответ — проверка сразу скажет, что не так.
-        Подсказка и эталонное решение спрятаны, чтобы не мешать думать.
-      </p>
-    </div>
-    <div class="practice-hero-stat">
-      <div class="ring" style="--value: {{ solved_count|percent_of:total_count }}">
-        <span>{{ solved_count|percent_of:total_count }}%</span>
-      </div>
-      <p>решено <strong>{{ solved_count }}</strong> из {{ total_count }}</p>
-    </div>
+  <header class="page-head">
+    <p class="kicker">Практика</p>
+    <h1>Все задачи</h1>
+    <p class="lead">{{ total_tasks }} задач по {{ total_lessons }} урокам. Откройте задачу в уроке и проверьте ответ.</p>
   </header>
 
-  <div class="filters">
-    <div class="filter-row">
-      <span class="filter-label">Модуль</span>
-      <a class="chip{% if not level_slug %} is-active{% endif %}"
-         href="{% url 'school:practice' %}{% if status %}?status={{ status }}{% endif %}">Все</a>
-      {% for level in levels %}
-        <a class="chip{% if level_slug == level.slug %} is-active{% endif %}"
-           style="--accent: {{ level.accent }}"
-           href="{% url 'school:practice' %}?level={{ level.slug }}{% if status %}&status={{ status }}{% endif %}">{{ level.title }}</a>
-      {% endfor %}
-    </div>
-    <div class="filter-row">
-      <span class="filter-label">Статус</span>
-      <a class="chip{% if not status %} is-active{% endif %}"
-         href="{% url 'school:practice' %}{% if level_slug %}?level={{ level_slug }}{% endif %}">Все</a>
-      <a class="chip{% if status == 'todo' %} is-active{% endif %}"
-         href="{% url 'school:practice' %}?status=todo{% if level_slug %}&level={{ level_slug }}{% endif %}">Не решены</a>
-      <a class="chip{% if status == 'done' %} is-active{% endif %}"
-         href="{% url 'school:practice' %}?status=done{% if level_slug %}&level={{ level_slug }}{% endif %}">Решены</a>
-      <span class="filter-count">Показано: {{ visible_count }}</span>
-    </div>
-  </div>
-
-  {% for group in grouped %}
-    <section class="task-group">
-      <header class="task-group-head">
-        <div class="group-title">
-          <span class="group-dot" style="--accent: {{ group.lesson.level.accent }}"></span>
+  <div class="practice-list">
+    {% for group in groups %}
+      <section class="task-group">
+        <header>
           <a href="{% url 'school:lesson' group.lesson.slug %}">{{ group.lesson.title }}</a>
-        </div>
-        <span class="group-module">{{ group.lesson.level.title }}</span>
-      </header>
-      <ul class="task-rows">
-        {% for task in group.tasks %}
-          <li class="task-row{% if task.is_solved %} is-done{% endif %}">
-            <a href="{% url 'school:task' task.slug %}">
-              <span class="task-row-status">{% if task.is_solved %}✓{% else %}{{ task.order|stringformat:"02d" }}{% endif %}</span>
-              <span class="task-row-body">
-                <span class="task-row-title">{{ task.title }}</span>
-                <span class="task-row-prompt">{{ task.prompt|striptags|truncatechars:96 }}</span>
-              </span>
-              <span class="difficulty" title="Сложность {{ task.difficulty }} из 3">{{ task.difficulty|difficulty_dots }}</span>
-              {% if task.is_solved %}<span class="solved-label">решено</span>{% endif %}
-              <span class="arrow" aria-hidden="true">→</span>
-            </a>
-          </li>
-        {% endfor %}
-      </ul>
-    </section>
-  {% empty %}
-    <div class="empty-state big">
-      <p>По этому фильтру задач нет.</p>
-      <a class="btn btn-ghost" href="{% url 'school:practice' %}">Сбросить фильтры</a>
-    </div>
-  {% endfor %}
+          <span>{{ group.level.title }}</span>
+        </header>
+        <ul>
+          {% for task in group.tasks %}
+            <li>
+              <a href="{% url 'school:lesson' group.lesson.slug %}#task-{{ task.slug }}">
+                <span class="num">{{ task.number }}</span>
+                <span class="title">{{ task.title }}</span>
+                <span class="difficulty">{{ task.difficulty|difficulty_dots }}</span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endfor %}
+  </div>
 {% endblock %}

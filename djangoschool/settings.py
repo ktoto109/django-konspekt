@@ -46,7 +46,6 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
-                "school.context_processors.school_context",
             ],
         },
     },
@@ -79,10 +78,6 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-
-# Короткая сессия не нужна: прогресс гостя живёт в cookie.
-SESSION_COOKIE_AGE = 60 * 60 * 24 * 180
-SESSION_SAVE_EVERY_REQUEST = False
 
 CSRF_COOKIE_HTTPONLY = False
 X_FRAME_OPTIONS = "DENY"

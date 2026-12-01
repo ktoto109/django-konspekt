@@ -1,130 +1,64 @@
 {% extends "school/base.html" %}
 {% load lesson_extras %}
 
-{% block title %}{{ lesson.title }} — DjangoШкола{% endblock %}
+{% block title %}{{ lesson.title }} — Django{% endblock %}
 {% block description %}{{ lesson.summary }}{% endblock %}
 
-{% block layout %}
-  <div class="container lesson-layout">
-    <aside class="course-sidebar" aria-label="Программа курса">
-      {% include "school/_course_nav.html" %}
-    </aside>
+{% block content %}
+  <article class="lesson-page">
+    <nav class="breadcrumb">
+      <a href="{% url 'school:home' %}">Уроки</a>
+      <span>/</span>
+      <span>{{ level.title }}</span>
+    </nav>
 
-    <details class="course-mobile">
-      <summary>Программа курса <span>{{ nav_stats.percent }}%</span></summary>
-      {% include "school/_course_nav.html" %}
-    </details>
-
-    <div class="lesson-main">
-      <nav class="breadcrumbs" aria-label="Хлебные крошки">
-        <a href="{% url 'school:home' %}">Курс</a>
-        <span aria-hidden="true">/</span>
-        <a href="{% url 'school:level' lesson.level.slug %}">{{ lesson.level.title }}</a>
-        <span aria-hidden="true">/</span>
-        <span>{{ lesson.title }}</span>
-      </nav>
-
-      <article class="lesson">
-        <header class="lesson-head">
-          <a class="module-chip" href="{% url 'school:level' lesson.level.slug %}" style="--accent: {{ lesson.level.accent }}">
-            <span>{{ lesson.level.icon }}</span> {{ lesson.level.title }}
-          </a>
-          <h1>{{ lesson.title }}</h1>
-          <p class="lesson-summary">{{ lesson.summary }}</p>
-          <div class="lesson-meta">
-            <span class="meta-item">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>
-              {{ lesson.minutes }} мин
-            </span>
-            <span class="meta-item">{{ tasks|length }} {{ tasks|length|ru_plural:"задача,задачи,задач" }}</span>
-            {% if quiz_total %}<span class="meta-item">{{ quiz_total }} {{ quiz_total|ru_plural:"вопрос,вопроса,вопросов" }} теста</span>{% endif %}
-            <button type="button"
-                    class="btn btn-soft btn-sm js-mark-lesson{% if is_done %} is-done{% endif %}"
-                    data-url="{% url 'school:api_lesson_complete' lesson.id %}"
-                    data-done="{{ is_done|yesno:'1,0' }}"
-                    data-label-done="Пройден ✓"
-                    data-label-todo="Отметить пройденным">
-              {% if is_done %}Пройден ✓{% else %}Отметить пройденным{% endif %}
-            </button>
-            <span class="save-note" data-save-note>Прогресс сохраняется автоматически</span>
-          </div>
-        </header>
-
-        <div class="prose-content">
-          {{ body }}
-        </div>
-
-        <section class="practice-block" id="practice">
-          <header class="practice-head">
-            <div>
-              <p class="eyebrow">Практика</p>
-              <h2>Закрепите урок</h2>
-              <p>Заданий в уроке: {{ tasks|length }}. Ответ проверяется сразу — если застряли, откройте подсказку.</p>
-            </div>
-            <div class="practice-score">
-              <strong>{{ solved_count }}/{{ tasks|length }}</strong>
-              <span>решено</span>
-            </div>
-          </header>
-
-          <div class="task-stack">
-            {% for task in tasks %}
-              {% include "school/_task_card.html" with task=task index=forloop.counter %}
-            {% empty %}
-              <p class="empty-state">К этому уроку задачи скоро появятся.</p>
-            {% endfor %}
-          </div>
-
-          {% if tasks %}
-            <p class="practice-link">Хотите больше практики? <a href="{% url 'school:practice' %}?level={{ lesson.level.slug }}">Все задачи модуля →</a></p>
-          {% endif %}
-        </section>
-
-        {% if quiz_total %}
-          <section class="quiz-cta">
-            <div class="quiz-cta-icon" aria-hidden="true">?</div>
-            <div>
-              <h2>Мини-тест по уроку</h2>
-              <p>
-                {{ quiz_total }} вопросов на понимание. {% if quiz_progress and quiz_progress.quiz_total %}Ваш лучший результат: {{ quiz_progress.quiz_correct }} из {{ quiz_progress.quiz_total }}.{% else %}Можно проходить сколько угодно раз.{% endif %}
-              </p>
-            </div>
-            <a class="btn btn-primary" href="{% url 'school:quiz' lesson.slug %}">Пройти тест →</a>
-          </section>
-        {% endif %}
-
-        <nav class="lesson-pagination" aria-label="Соседние уроки">
-          {% if previous_lesson %}
-            <a class="page-card prev" href="{% url 'school:lesson' previous_lesson.slug %}">
-              <span class="page-card-label">← Предыдущий</span>
-              <span class="page-card-title">{{ previous_lesson.title }}</span>
-            </a>
-          {% else %}<span></span>{% endif %}
-          {% if following_lesson %}
-            <a class="page-card next" href="{% url 'school:lesson' following_lesson.slug %}">
-              <span class="page-card-label">Следующий →</span>
-              <span class="page-card-title">{{ following_lesson.title }}</span>
-            </a>
-          {% else %}
-            <a class="page-card next" href="{% url 'school:practice' %}">
-              <span class="page-card-label">Курс пройден →</span>
-              <span class="page-card-title">Перейти ко всем задачам</span>
-            </a>
-          {% endif %}
-        </nav>
-      </article>
-    </div>
+    <header class="lesson-head">
+      <p class="kicker">{{ level.title }}</p>
+      <h1>{{ lesson.title }}</h1>
+      <p class="lead">{{ lesson.summary }}</p>
+      <p class="meta">{{ lesson.minutes }} минут · {{ tasks|length }} {{ tasks|length|ru_plural:"задача,задачи,задач" }}</p>
+    </header>
 
     {% if toc %}
-      <aside class="toc-sidebar" aria-label="Содержание урока">
-        <p class="toc-title">На этой странице</p>
-        <ol class="toc-list">
+      <details class="toc">
+        <summary>Содержание</summary>
+        <ol>
           {% for item in toc %}
-            <li><a href="#{{ item.id }}"><span>{{ item.num }}</span>{{ item.text }}</a></li>
+            <li><a href="#{{ item.id }}">{{ item.text }}</a></li>
           {% endfor %}
         </ol>
-        <a class="toc-top" href="#main">↑ Наверх</a>
-      </aside>
+      </details>
     {% endif %}
-  </div>
+
+    <div class="prose">
+      {{ body }}
+    </div>
+
+    <section class="tasks" id="tasks">
+      <h2>Задачи</h2>
+      <p class="tasks-lead">Напишите ответ и нажмите «Проверить». Подсказка и решение спрятаны.</p>
+
+      {% for task in tasks %}
+        {% include "school/_task_card.html" %}
+      {% empty %}
+        <p>К этому уроку задач нет.</p>
+      {% endfor %}
+    </section>
+
+    <nav class="pager">
+      {% if previous_item %}
+        <a href="{% url 'school:lesson' previous_item.lesson.slug %}">
+          <small>← Предыдущий</small>
+          <span>{{ previous_item.lesson.title }}</span>
+        </a>
+      {% else %}<span></span>{% endif %}
+
+      {% if next_item %}
+        <a class="next" href="{% url 'school:lesson' next_item.lesson.slug %}">
+          <small>Следующий →</small>
+          <span>{{ next_item.lesson.title }}</span>
+        </a>
+      {% endif %}
+    </nav>
+  </article>
 {% endblock %}

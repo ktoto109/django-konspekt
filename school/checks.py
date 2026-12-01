@@ -60,15 +60,21 @@ def _flex(token):
     return r"\s+".join(re.escape(word) for word in words)
 
 
+def _field(task, name, default=None):
+    if isinstance(task, dict):
+        return task.get(name, default)
+    return getattr(task, name, default)
+
+
 def evaluate(task, answer):
     """Возвращает (успех, сообщение)."""
     answer = strip_fences(answer or "")
     if not answer.strip():
         return False, "Сначала напиши ответ."
 
-    checks = task.checks or []
+    checks = _field(task, "checks") or []
     if not checks:
-        return loose(answer) == loose(task.solution), "Сверься с эталонным решением."
+        return loose(answer) == loose(_field(task, "solution", "")), "Сверься с эталонным решением."
 
     haystack = normalize(answer).lower()
     for check in checks:
