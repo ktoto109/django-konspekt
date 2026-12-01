@@ -1,0 +1,100 @@
+{% extends "school/base.html" %}
+{% load lesson_extras %}
+
+{% block title %}{{ task.title }} — практика Django{% endblock %}
+{% block description %}{{ task.prompt|striptags|truncatechars:150 }}{% endblock %}
+
+{% block content %}
+  <div class="task-page">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a href="{% url 'school:practice' %}">Практика</a>
+      <span aria-hidden="true">/</span>
+      <a href="{% url 'school:level' task.lesson.level.slug %}">{{ task.lesson.level.title }}</a>
+      <span aria-hidden="true">/</span>
+      <a href="{% url 'school:lesson' task.lesson.slug %}">{{ task.lesson.title }}</a>
+      <span aria-hidden="true">/</span>
+      <span>Задача {{ task.order }}</span>
+    </nav>
+
+    <header class="task-page-head">
+      <p class="eyebrow">Практика · {{ task.lesson.level.title }}</p>
+      <h1>{{ task.title }}</h1>
+      <div class="task-page-meta">
+        <span class="difficulty" title="Сложность {{ task.difficulty }} из 3">{{ task.difficulty|difficulty_dots }}</span>
+        <span>Задача {{ task.order }} из {{ task.lesson.tasks.count }}</span>
+        {% if attempts %}<span>Попыток: {{ attempts }}</span>{% endif %}
+        {% if is_solved %}<span class="status-solved">Решено ✓</span>{% else %}<span class="status-todo">Не решено</span>{% endif %}
+      </div>
+    </header>
+
+    <article class="task-single" data-task-card
+             data-check-url="{% url 'school:api_task_check' task.id %}"
+             {% if is_solved %}data-solved="1"{% endif %}>
+      <div class="task-prompt-card">
+        <span class="prompt-label">Условие</span>
+        <div class="task-prompt">{{ task.prompt|inline_md }}</div>
+      </div>
+
+      <label class="field-label" for="answer-{{ task.id }}">Ваш ответ</label>
+      <textarea class="task-input task-input-lg" id="answer-{{ task.id }}" rows="{% if task.solution|length > 90 %}6{% else %}4{% endif %}"
+                spellcheck="false" autocomplete="off"
+                placeholder="Напишите ответ…">{{ task.starter }}</textarea>
+
+      <div class="task-actions">
+        <button type="button" class="btn btn-primary js-task-check">Проверить ответ</button>
+        {% if task.hint %}
+          <details class="inline-details task-hint">
+            <summary>Подсказка</summary>
+            <div class="details-body">{{ task.hint|inline_md }}</div>
+          </details>
+        {% endif %}
+        <span class="task-state" data-task-state>{% if is_solved %}Решено ✓{% endif %}</span>
+      </div>
+
+      <div class="task-feedback" data-task-feedback role="status" aria-live="polite"></div>
+
+      <details class="inline-details task-solution task-solution-lg">
+        <summary>Показать эталонное решение</summary>
+        <div class="details-body">
+          <p class="muted">Сначала попробуйте сами — так запоминается лучше.</p>
+          <pre class="mini-code"><code class="language-python">{{ task.solution }}</code></pre>
+        </div>
+      </details>
+    </article>
+
+    <div class="task-page-actions">
+      <a class="btn btn-ghost" href="{% url 'school:lesson' task.lesson.slug %}#practice">← К уроку «{{ task.lesson.title }}»</a>
+      {% if following_task %}
+        <a class="btn btn-primary" href="{% url 'school:task' following_task.slug %}">Следующая задача →</a>
+      {% elif previous_task %}
+        <a class="btn btn-primary" href="{% url 'school:task' previous_task.slug %}">К предыдущей задаче</a>
+      {% endif %}
+    </div>
+
+    {% if related %}
+      <section class="related-tasks">
+        <h2>Ещё задачи этого урока</h2>
+        <ul>
+          {% for item in related %}
+            <li><a href="{% url 'school:task' item.slug %}">{{ item.title }} <span aria-hidden="true">→</span></a></li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+
+    <nav class="lesson-pagination" aria-label="Соседние задачи">
+      {% if previous_task %}
+        <a class="page-card prev" href="{% url 'school:task' previous_task.slug %}">
+          <span class="page-card-label">← Предыдущая</span>
+          <span class="page-card-title">{{ previous_task.title }}</span>
+        </a>
+      {% else %}<span></span>{% endif %}
+      {% if following_task %}
+        <a class="page-card next" href="{% url 'school:task' following_task.slug %}">
+          <span class="page-card-label">Следующая →</span>
+          <span class="page-card-title">{{ following_task.title }}</span>
+        </a>
+      {% endif %}
+    </nav>
+  </div>
+{% endblock %}

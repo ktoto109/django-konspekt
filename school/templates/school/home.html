@@ -1,0 +1,142 @@
+{% extends "school/base.html" %}
+{% load lesson_extras %}
+
+{% block title %}DjangoШкола — интерактивный курс Django на русском{% endblock %}
+
+{% block body_class %}page-home{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="pulse"></span> Интерактивный курс · Django 5+</p>
+      <h1>Django с нуля —<br>до <span class="accent">первого сайта</span></h1>
+      <p class="lead">
+        Короткая теория без воды и практика в стиле code.mu: читаете урок, сразу пишете код,
+        получаете проверку и объяснение. Прогресс сохраняется автоматически.
+      </p>
+      <div class="hero-actions">
+        {% if up_next %}
+          <a class="btn btn-primary btn-lg" href="{% url 'school:lesson' up_next.slug %}">
+            {% if stats.done_lessons or stats.solved_tasks %}Продолжить обучение{% else %}Начать курс{% endif %}
+            <span aria-hidden="true">→</span>
+          </a>
+        {% endif %}
+        <a class="btn btn-ghost btn-lg" href="#program">Смотреть программу</a>
+      </div>
+      <ul class="hero-meta">
+        <li><strong>{{ stats.total_lessons }}</strong> {{ stats.total_lessons|ru_plural:"урок,урока,уроков" }}</li>
+        <li><strong>{{ stats.total_tasks }}</strong> {{ stats.total_tasks|ru_plural:"задача,задачи,задач" }}</li>
+        <li><strong>{{ total_minutes }}</strong> {{ total_minutes|ru_plural:"минута,минуты,минут" }} чтения</li>
+        <li><strong>0 ₽</strong> и без регистрации</li>
+      </ul>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="terminal">
+        <div class="terminal-bar">
+          <span class="terminal-dots"><i></i><i></i><i></i></span>
+          <span class="terminal-title">terminal — django</span>
+        </div>
+        <pre class="terminal-body"><span class="t-muted"># создаём проект</span>
+<span class="t-prompt">$</span> python -m venv venv
+<span class="t-prompt">$</span> pip install django
+<span class="t-prompt">$</span> django-admin startproject mysite .
+<span class="t-prompt">$</span> python manage.py runserver
+
+<span class="t-ok">Watching for file changes...</span>
+<span class="t-ok">Starting development server at</span>
+<span class="t-link">http://127.0.0.1:8000/</span>
+<span class="t-muted">Quit the server with CTRL-BREAK.</span></pre>
+      </div>
+      <div class="float-badge float-badge-top">
+        <span class="badge-icon">✓</span>
+        <span><strong>{{ stats.total_tasks }} задач</strong><small>с автопроверкой</small></span>
+      </div>
+      <div class="float-badge float-badge-bottom">
+        <span class="badge-icon accent">◆</span>
+        <span><strong>MVT</strong><small>модели · шаблоны · views</small></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="program">
+    <div class="section-head">
+      <p class="eyebrow">Программа</p>
+      <h2>Четыре модуля — от установки до деплоя</h2>
+      <p class="section-lead">
+        Сначала запускаем проект и собираем страницы, затем подключаем базу данных,
+        формы и права доступа. В конце — тесты и чек-лист публикации.
+      </p>
+    </div>
+
+    <div class="level-grid">
+      {% for level in levels %}
+        <a class="level-card" href="{% url 'school:level' level.slug %}" style="--accent: {{ level.accent }}">
+          <div class="level-card-top">
+            <span class="level-icon" aria-hidden="true">{{ level.icon }}</span>
+            {% if level.percent %}
+              <span class="level-percent">{{ level.percent }}%</span>
+            {% else %}
+              <span class="level-percent muted">{{ level.lesson_total }} {{ level.lesson_total|ru_plural:"урок,урока,уроков" }}</span>
+            {% endif %}
+          </div>
+          <h3>{{ level.title }}</h3>
+          <p>{{ level.subtitle }}</p>
+          <div class="level-meta">
+            <span>{{ level.lesson_total }} {{ level.lesson_total|ru_plural:"урок,урока,уроков" }}</span>
+            <span>{{ level.total_minutes }} мин</span>
+          </div>
+          <div class="progress-track"><span style="width: {{ level.percent }}%"></span></div>
+          <span class="level-link">Открыть модуль <span aria-hidden="true">→</span></span>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="section how">
+    <div class="section-head compact">
+      <p class="eyebrow">Как это работает</p>
+      <h2>Теория → практика → результат</h2>
+    </div>
+    <div class="feature-grid">
+      <article class="feature">
+        <span class="feature-num">01</span>
+        <h3>Читаете короткий урок</h3>
+        <p>Только то, что нужно прямо сейчас: примеры кода, таблицы и подсказки. Без глав на сто страниц.</p>
+      </article>
+      <article class="feature">
+        <span class="feature-num">02</span>
+        <h3>Решаете задачу</h3>
+        <p>Вводите команду или фрагмент кода. Проверка понимает кавычки и пробелы, а подсказка помогает, если застряли.</p>
+      </article>
+      <article class="feature">
+        <span class="feature-num">03</span>
+        <h3>Видите прогресс</h3>
+        <p>Отметки в программе, решённые задачи и лучшие результаты тестов. Всё это без логина и пароля.</p>
+      </article>
+    </div>
+  </section>
+
+  {% if solved_recent %}
+    <section class="recent-strip">
+      <span class="recent-label">Вы недавно решили</span>
+      <div class="recent-list">
+        {% for row in solved_recent %}
+          <a href="{% url 'school:task' row.task.slug %}">{{ row.task.title }}</a>
+        {% endfor %}
+      </div>
+      <a class="recent-all" href="{% url 'school:practice' %}?status=done">Все решения →</a>
+    </section>
+  {% endif %}
+
+  <section class="cta-band">
+    <div>
+      <p class="eyebrow">Готовы?</p>
+      <h2>Первый урок займёт 8 минут</h2>
+      <p>К концу модуля у вас будет работающий проект и несколько решённых задач.</p>
+    </div>
+    {% if up_next %}
+      <a class="btn btn-invert btn-lg" href="{% url 'school:lesson' up_next.slug %}">Открыть урок →</a>
+    {% endif %}
+  </section>
+{% endblock %}

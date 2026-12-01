@@ -1,0 +1,48 @@
+{% extends "school/base.html" %}
+{% load lesson_extras %}
+
+{% block title %}Тест: {{ lesson.title }} — DjangoШкола{% endblock %}
+
+{% block content %}
+  <div class="quiz-page">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a href="{% url 'school:home' %}">Курс</a>
+      <span aria-hidden="true">/</span>
+      <a href="{% url 'school:lesson' lesson.slug %}">{{ lesson.title }}</a>
+      <span aria-hidden="true">/</span>
+      <span>Тест</span>
+    </nav>
+
+    <header class="quiz-head">
+      <p class="eyebrow">Мини-тест · {{ lesson.level.title }}</p>
+      <h1>{{ lesson.title }}</h1>
+      <p class="lead">{{ questions|length }} {{ questions|length|ru_plural:"вопрос,вопроса,вопросов" }} без ограничения по времени. После проверки увидите объяснения к каждому ответу.</p>
+    </header>
+
+    <form method="post" class="quiz-form">
+      {% csrf_token %}
+      {% for question in questions %}
+        <fieldset class="quiz-question">
+          <legend>
+            <span class="quiz-num">{{ forloop.counter|stringformat:"02d" }}</span>
+            <span>{{ question.q }}</span>
+          </legend>
+          <div class="quiz-options">
+            {% for option in question.options %}
+              <label class="quiz-option">
+                <input type="radio" name="q{{ forloop.parentloop.counter0 }}" value="{{ forloop.counter0 }}">
+                <span class="option-mark" aria-hidden="true"></span>
+                <span>{{ option }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+      {% endfor %}
+
+      <div class="quiz-submit">
+        <button type="submit" class="btn btn-primary btn-lg">Проверить ответы</button>
+        <a class="btn btn-ghost" href="{% url 'school:lesson' lesson.slug %}">Вернуться к уроку</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

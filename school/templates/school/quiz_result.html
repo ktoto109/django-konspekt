@@ -1,0 +1,59 @@
+{% extends "school/base.html" %}
+
+{% block title %}Результат теста: {{ lesson.title }} — DjangoШкола{% endblock %}
+
+{% block content %}
+  <div class="quiz-page">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <a href="{% url 'school:home' %}">Курс</a>
+      <span aria-hidden="true">/</span>
+      <a href="{% url 'school:lesson' lesson.slug %}">{{ lesson.title }}</a>
+      <span aria-hidden="true">/</span>
+      <span>Результат</span>
+    </nav>
+
+    <header class="quiz-result-head">
+      <div class="score-ring" style="--value: {{ percent }}">
+        <span>{{ percent }}%</span>
+      </div>
+      <div>
+        <p class="eyebrow">Результат теста</p>
+        <h1>
+          {% if score == total %}Отличная работа!
+          {% elif percent >= 60 %}Хороший результат
+          {% else %}Есть что подтянуть{% endif %}
+        </h1>
+        <p class="lead">Правильных ответов: <strong>{{ score }} из {{ total }}</strong>. Разбор — ниже.</p>
+        <div class="quiz-result-actions">
+          <a class="btn btn-primary" href="{% url 'school:quiz' lesson.slug %}">Пройти снова</a>
+          <a class="btn btn-ghost" href="{% url 'school:lesson' lesson.slug %}">К уроку</a>
+          <a class="btn btn-ghost" href="{% url 'school:practice' %}?level={{ lesson.level.slug }}">Практика модуля</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="result-list">
+      {% for item in results %}
+        <article class="result-item {% if item.correct %}is-correct{% else %}is-wrong{% endif %}">
+          <div class="result-head">
+            <span class="result-icon" aria-hidden="true">{% if item.correct %}✓{% else %}×{% endif %}</span>
+            <h2>{{ item.question.q }}</h2>
+          </div>
+          <p class="result-line">
+            <span class="result-label">Ваш ответ:</span>
+            {% if item.chosen_text %}{{ item.chosen_text }}{% else %}<em>не выбран</em>{% endif %}
+          </p>
+          {% if not item.correct %}
+            <p class="result-line">
+              <span class="result-label">Правильный ответ:</span>
+              {{ item.correct_text }}
+            </p>
+          {% endif %}
+          {% if item.question.explain %}
+            <p class="result-explain">{{ item.question.explain }}</p>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}
