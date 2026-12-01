@@ -1,13 +1,76 @@
 """Учебный контент и простые функции доступа к нему.
 
-Никакой базы данных: уроки и задачи лежат в Python-модулях.
+Django-уроки лежат в Python-модулях, React/Next.js — в react_next.json.
+Никакой базы данных: всё читается из файлов.
 """
+
+import json
+from pathlib import Path
 
 from . import module1, module2, module3, module4
 
-MODULES = [module1, module2, module3, module4]
+DJANGO_MODULES = [module1, module2, module3, module4]
 
-LEVELS = [{"level": module.LEVEL, "lessons": module.LESSONS} for module in MODULES]
+LEVELS = []
+for module in DJANGO_MODULES:
+    level = dict(module.LEVEL)
+    level["track"] = "Django"
+    LEVELS.append({"level": level, "lessons": module.LESSONS})
+
+WEB_LEVELS = json.loads(
+    (Path(__file__).with_name("react_next.json")).read_text(encoding="utf-8")
+)
+
+NORMALIZED_WEB_LEVELS = []
+for item in WEB_LEVELS:
+    if "level" in item:
+        normalized = item
+    else:
+        level = {
+            key: item[key]
+            for key in (
+                "slug",
+                "title",
+                "subtitle",
+                "description",
+                "order",
+                "track",
+                "accent",
+            )
+            if key in item
+        }
+        normalized = {"level": level, "lessons": item["lessons"]}
+
+    for lesson in normalized["lessons"]:
+        lesson.setdefault("quiz", [])
+    NORMALIZED_WEB_LEVELS.append(normalized)
+
+WEB_LEVELS = NORMALIZED_WEB_LEVELS
+LEVELS.extend(WEB_LEVELS)
+
+TRACKS = [
+    {
+        "slug": "django",
+        "title": "Django",
+        "heading": "Django: коротко и по делу",
+        "description": "Маршруты, модели, ORM, формы и деплой.",
+    },
+    {
+        "slug": "react",
+        "title": "React",
+        "heading": "React: коротко и по делу",
+        "description": "Компоненты, JSX, состояние, эффекты и контекст.",
+    },
+    {
+        "slug": "next",
+        "title": "Next.js",
+        "heading": "Next.js: коротко и по делу",
+        "description": "App Router, данные, Server Actions и деплой.",
+    },
+]
+
+TRACK_BY_SLUG = {track["slug"]: track for track in TRACKS}
+TRACK_SLUG_BY_TITLE = {track["title"]: track["slug"] for track in TRACKS}
 
 TOTAL_LESSONS = sum(len(module["lessons"]) for module in LEVELS)
 TOTAL_TASKS = sum(len(item["tasks"]) for module in LEVELS for item in module["lessons"])
@@ -19,6 +82,30 @@ LESSONS = [
     for lesson in module["lessons"]
 ]
 LESSON_INDEX = {item["lesson"]["slug"]: item for item in LESSONS}
+
+
+def get_track(slug):
+    return TRACK_BY_SLUG.get(slug)
+
+
+def modules_for_track(slug):
+    track = get_track(slug)
+    if track is None:
+        return []
+    return [module for module in LEVELS if module["level"]["track"] == track["title"]]
+
+
+def track_slug_for_level(level):
+    return TRACK_SLUG_BY_TITLE.get(level.get("track", "Django"), "django")
+
+
+def track_stats(modules):
+    lessons = [lesson for module in modules for lesson in module["lessons"]]
+    return {
+        "lessons": len(lessons),
+        "tasks": sum(len(lesson["tasks"]) for lesson in lessons),
+        "minutes": sum(lesson["minutes"] for lesson in lessons),
+    }
 
 
 def get_lesson(slug):

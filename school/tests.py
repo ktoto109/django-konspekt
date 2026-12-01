@@ -1,13 +1,14 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from .content import LESSONS, TASKS
+from .content import LEVELS, LESSONS, TASKS
 
 
 class ContentTests(TestCase):
     def test_counts(self):
-        self.assertEqual(len(LESSONS), 15)
-        self.assertEqual(len(TASKS), 45)
+        self.assertEqual(len(LEVELS), 8)
+        self.assertEqual(len(LESSONS), 31)
+        self.assertEqual(len(TASKS), 93)
 
     def test_content_is_filled(self):
         for item in LESSONS:
@@ -16,15 +17,31 @@ class ContentTests(TestCase):
             self.assertTrue(lesson["tasks"], lesson["slug"])
         for item in TASKS:
             task = item["task"]
+            self.assertTrue(task["title"], task["slug"])
             self.assertTrue(task["prompt"], task["slug"])
-            self.assertTrue(task["solution"], task["slug"])
+
+    def test_lesson_slugs_are_unique(self):
+        slugs = [item["lesson"]["slug"] for item in LESSONS]
+        self.assertEqual(len(slugs), len(set(slugs)))
 
 
 class PageTests(TestCase):
-    def test_home(self):
+    def test_home_is_django_tab(self):
         response = self.client.get(reverse("school:home"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Django: коротко и по делу")
+
+    def test_react_and_next_tabs(self):
+        cases = [
+            ("school:react", "React: коротко и по делу", "React: основы"),
+            ("school:next", "Next.js: коротко и по делу", "Next.js: App Router"),
+        ]
+        for url_name, heading, module_title in cases:
+            response = self.client.get(reverse(url_name))
+            self.assertEqual(response.status_code, 200, url_name)
+            self.assertContains(response, heading)
+            self.assertContains(response, module_title)
+            self.assertContains(response, 'class="active"', html=False)
 
     def test_all_lessons_open(self):
         for item in LESSONS:
@@ -45,6 +62,7 @@ class PageTests(TestCase):
         response = self.client.get(reverse("school:practice"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Все задачи")
+        self.assertContains(response, "93")
 
     def test_unknown_lesson(self):
         response = self.client.get(reverse("school:lesson", args=["no-such-lesson"]))

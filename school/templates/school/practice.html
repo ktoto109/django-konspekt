@@ -1,13 +1,17 @@
 {% extends "school/base.html" %}
 {% load lesson_extras %}
 
-{% block title %}Все задачи — Django{% endblock %}
+{% block title %}Все задачи — конспект{% endblock %}
 
 {% block content %}
   <header class="page-head">
     <p class="kicker">Практика</p>
     <h1>Все задачи</h1>
-    <p class="lead">{{ total_tasks }} задач по {{ total_lessons }} урокам. Откройте задачу в уроке, чтобы увидеть условие.</p>
+    <p class="lead">
+      {{ total_tasks }} {{ total_tasks|ru_plural:"задача,задачи,задач" }} из
+      {{ total_lessons }} {{ total_lessons|ru_plural:"урока,уроков,уроков" }}.
+      Откройте задачу в уроке, чтобы увидеть условие.
+    </p>
   </header>
 
   <div class="practice-list">

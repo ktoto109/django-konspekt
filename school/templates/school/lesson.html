@@ -1,13 +1,19 @@
 {% extends "school/base.html" %}
 {% load lesson_extras %}
 
-{% block title %}{{ lesson.title }} — Django{% endblock %}
+{% block title %}{{ lesson.title }} — {{ level.track }}{% endblock %}
 {% block description %}{{ lesson.summary }}{% endblock %}
 
 {% block content %}
   <article class="lesson-page">
     <nav class="breadcrumb">
-      <a href="{% url 'school:home' %}">Уроки</a>
+      {% if active_track == 'react' %}
+        <a href="{% url 'school:react' %}">React</a>
+      {% elif active_track == 'next' %}
+        <a href="{% url 'school:next' %}">Next.js</a>
+      {% else %}
+        <a href="{% url 'school:home' %}">Django</a>
+      {% endif %}
       <span>/</span>
       <span>{{ level.title }}</span>
     </nav>

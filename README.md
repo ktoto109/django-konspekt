@@ -1,13 +1,22 @@
-# Django — личный конспект
+# Конспект — Django, React, Next.js
 
-Простой сайт для себя: короткие уроки по Django и задачи.
-Без регистрации, прогресса и базы данных для контента — всё лежит в Python-файлах.
+Один простой сайт для себя: короткие уроки по трём темам и задачи без ввода
+ответа. Без регистрации, прогресса и базы данных для контента — всё лежит в
+файлах проекта.
+
+Темы — отдельные вкладки в шапке:
+
+- **Django** — модели, ORM, формы, CBV и деплой;
+- **React** — компоненты, состояние, эффекты и контекст;
+- **Next.js** — App Router, данные, Server Actions и деплой;
+- **Задачи** — общий список всех задач.
 
 ## Что есть
 
-- 4 модуля, 15 уроков, 45 задач.
-- Теория с примерами и задачи: на странице только условие, без ввода ответа.
-- Две страницы: список уроков и список всех задач. Плюс страница урока.
+- 8 модулей, 31 урок, 93 задачи.
+- Теория с примерами и задачи: на странице только условие.
+- Три вкладки-темы и общий список задач.
+- Адаптивная вёрстка, системные шрифты, без лишних зависимостей.
 
 ## Установка
 
@@ -51,44 +60,53 @@ python manage.py runserver
 Если PowerShell не даёт активировать окружение:
 
 ```powershell
-Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+powershell -ExecutionPolicy Bypass -File venv\Scripts\Activate.ps1
 ```
+
+## Страницы
+
+- `/` — вкладка Django;
+- `/react/` — вкладка React;
+- `/next/` — вкладка Next.js;
+- `/practice/` — все задачи;
+- `/lesson/<slug>/` — страница урока.
 
 ## Как править контент
 
-Уроки лежат в `school/content/module1.py … module4.py`.
-Каждый урок — это словарь с блоками теории и задачами.
+Django-уроки лежат в `school/content/module1.py … module4.py`.
 
-```python
-from .helpers import h, p, code, lesson, task
+React и Next.js — в `school/content/react_next.json`. Это массив модулей:
+уровень + уроки + блоки теории + задачи.
 
-lesson(
-    slug="my-lesson",
-    title="Мой урок",
-    summary="Короткое описание",
-    minutes=10,
-    theory=[
-        h("Заголовок"),
-        p("Текст с `кодом` и **выделением**."),
-        code("print('hello')", title="Пример"),
-    ],
-    tasks=[
-        task(
-            title="Задача",
-            prompt="Что выведет `print(2 + 2)`?",
-            solution="4",
-            checks=[],
-            hint="Сложите числа.",
-        ),
-    ],
-    quiz_list=[],
-)
+```json
+{
+  "level": {
+    "slug": "react-basics",
+    "title": "React: основы",
+    "track": "React",
+    "order": 1
+  },
+  "lessons": [
+    {
+      "slug": "my-lesson",
+      "title": "Мой урок",
+      "summary": "Короткое описание",
+      "minutes": 10,
+      "theory": [
+        { "type": "h", "text": "Заголовок" },
+        { "type": "p", "text": "Текст с `кодом` и **выделением**." },
+        { "type": "code", "lang": "tsx", "title": "Пример", "code": "..." }
+      ],
+      "tasks": [
+        { "title": "Задача", "prompt": "Что делает `useState`?", "difficulty": 1 }
+      ]
+    }
+  ]
+}
 ```
 
-После правки просто перезапустите сервер — база не нужна.
-
-Поля `solution`, `hint` и `checks` остались в данных от прошлых версий, но на сайте показывается только условие задачи.
-Блоки: `h`, `p`, `code`, `note`, `ul`, `ol`, `table`, `quote`.
+Поддерживаемые блоки: `h`, `p`, `code`, `note`, `ul`, `ol`, `table`.
+После правки перезапустите сервер.
 
 ## Тесты
 
@@ -101,7 +119,7 @@ python manage.py test
 ```
 djangoschool/            настройки проекта
 school/
-  content/               уроки и задачи
+  content/               уроки: Django-модули + react_next.json
   static/school/         CSS
   templates/school/      шаблоны
   render.py              рендер теории

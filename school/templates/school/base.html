@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Django — конспект{% endblock %}</title>
-  <meta name="description" content="{% block description %}Личный конспект по Django: короткая теория и задачи.{% endblock %}">
+  <title>{% block title %}Конспект — Django, React, Next.js{% endblock %}</title>
+  <meta name="description" content="{% block description %}Личный конспект по Django, React и Next.js: короткая теория и задачи.{% endblock %}">
   <link rel="icon" href="{% static 'school/favicon.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'school/css/style.css' %}">
 </head>
 <body>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="{% url 'school:home' %}"><span>dj</span> Django · конспект</a>
-      {% with u=request.resolver_match.url_name %}
-        <nav>
-          <a href="{% url 'school:home' %}" class="{% if u == 'home' or u == 'lesson' %}active{% endif %}">Уроки</a>
-          <a href="{% url 'school:practice' %}" class="{% if u == 'practice' %}active{% endif %}">Задачи</a>
-        </nav>
-      {% endwith %}
+      <a class="brand" href="{% url 'school:home' %}"><span aria-hidden="true">//</span> Конспект</a>
+      <nav aria-label="Разделы">
+        <a href="{% url 'school:home' %}" class="{% if active_track == 'django' %}active{% endif %}">Django</a>
+        <a href="{% url 'school:react' %}" class="{% if active_track == 'react' %}active{% endif %}">React</a>
+        <a href="{% url 'school:next' %}" class="{% if active_track == 'next' %}active{% endif %}">Next.js</a>
+        <a href="{% url 'school:practice' %}" class="{% if active_track == 'tasks' %}active{% endif %}">Задачи</a>
+      </nav>
     </div>
   </header>
 
@@ -26,7 +26,7 @@
   </main>
 
   <footer class="wrap site-footer">
-    <p>Личный конспект по Django. <a href="https://docs.djangoproject.com/" target="_blank" rel="noopener">Документация</a></p>
+    <p>Личный конспект по Django, React и Next.js.</p>
   </footer>
 </body>
 </html>

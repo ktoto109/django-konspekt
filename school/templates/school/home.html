@@ -1,14 +1,15 @@
 {% extends "school/base.html" %}
 {% load lesson_extras %}
 
-{% block title %}Django — конспект{% endblock %}
+{% block title %}{{ track.title }} — конспект{% endblock %}
+{% block description %}{{ track.title }}: {{ track.description }} Личный конспект с теорией и задачами.{% endblock %}
 
 {% block content %}
   <section class="intro">
-    <p class="kicker">Личный конспект</p>
-    <h1>Django: коротко и по делу</h1>
+    <p class="kicker">{{ track.title }}</p>
+    <h1>{{ track.heading }}</h1>
     <p class="lead">
-      Читаю, повторяю, решаю задачи. Никаких регистраций и лишних страниц:
+      {{ track.description }} Никаких регистраций и лишних страниц:
       только теория, примеры и задачи.
     </p>
     <p class="stats">
@@ -23,7 +24,7 @@
     {% for module in modules %}
       <section class="module">
         <header class="module-head">
-          <span class="module-index">{{ module.level.order|stringformat:"02d" }}</span>
+          <span class="module-index">{{ forloop.counter|stringformat:"02d" }}</span>
           <div>
             <h2>{{ module.level.title }}</h2>
             <p>{{ module.level.subtitle }}</p>
@@ -52,4 +53,8 @@
       </section>
     {% endfor %}
   </div>
+
+  <p class="all-tasks-link">
+    <a href="{% url 'school:practice' %}">Все задачи по всем темам →</a>
+  </p>
 {% endblock %}

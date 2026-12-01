@@ -202,6 +202,14 @@ main { padding: 48px 0 72px; }
 .lesson-arrow { color: var(--muted); }
 .lesson-list a:hover .lesson-arrow { color: var(--accent); }
 
+.all-tasks-link {
+  margin-top: 42px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 600;
+}
+
 /* ---------- Урок ---------- */
 
 .lesson-page { max-width: 780px; }
@@ -419,8 +427,10 @@ blockquote cite { display: block; margin-top: 6px; font-size: 12px; font-style: 
 @media (max-width: 620px) {
   .wrap { width: min(860px, 100% - 28px); }
   main { padding: 32px 0 56px; }
-  .header-inner { min-height: 52px; }
+  .header-inner { min-height: 52px; flex-wrap: wrap; padding: 8px 0; }
   .brand { font-size: 13px; }
+  .site-header nav { width: 100%; overflow-x: auto; }
+  .site-header nav a { padding: 5px 9px; font-size: 13px; white-space: nowrap; }
   .module-head { flex-wrap: wrap; }
   .module-meta { width: 100%; margin-left: 26px; }
   .lesson-text small { display: none; }
