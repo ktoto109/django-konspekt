@@ -348,39 +348,7 @@ blockquote cite { display: block; margin-top: 6px; font-size: 12px; font-style: 
 }
 .difficulty { color: var(--accent); font-size: 11px; letter-spacing: 0.08em; }
 
-.task-prompt { margin-bottom: 12px; color: #3f4742; font-size: 14.5px; }
-
-.task-hint {
-  margin: 0 0 14px;
-  padding: 9px 12px;
-  border-left: 3px solid #d2a24c;
-  border-radius: 0 6px 6px 0;
-  background: #fbf4e6;
-  color: #5f4a20;
-  font-size: 13.5px;
-}
-.task-hint span { font-weight: 700; }
-
-.solution-block {
-  border-radius: 6px;
-  overflow: hidden;
-  background: var(--code);
-}
-.solution-label {
-  padding: 6px 12px;
-  border-bottom: 1px solid #313b36;
-  color: #8ba396;
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.solution {
-  margin: 0;
-  padding: 12px 14px;
-  overflow-x: auto;
-}
-.solution code { color: var(--code-text); background: none; padding: 0; font-size: 12.5px; }
+.task-prompt { margin-bottom: 0; color: #3f4742; font-size: 14.5px; }
 
 /* ---------- Страница задач ---------- */
 

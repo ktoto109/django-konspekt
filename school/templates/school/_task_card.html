@@ -7,13 +7,4 @@
   </header>
 
   <div class="task-prompt">{{ task.prompt|inline_md }}</div>
-
-  {% if task.hint %}
-    <p class="task-hint"><span>Подсказка.</span> {{ task.hint|inline_md }}</p>
-  {% endif %}
-
-  <div class="solution-block">
-    <div class="solution-label">Решение</div>
-    <pre class="solution"><code>{{ task.solution }}</code></pre>
-  </div>
 </article>

@@ -32,12 +32,14 @@ class PageTests(TestCase):
             response = self.client.get(reverse("school:lesson", args=[lesson["slug"]]))
             self.assertEqual(response.status_code, 200, lesson["slug"])
             self.assertContains(response, lesson["title"])
-            self.assertContains(response, "Решение")
+            self.assertContains(response, "Задачи")
 
-    def test_solution_is_shown(self):
+    def test_tasks_have_no_answer_ui(self):
         response = self.client.get(reverse("school:lesson", args=["how-django-works"]))
-        self.assertContains(response, "Model, View, Template")
+        self.assertContains(response, "Расшифруйте MVT")
         self.assertNotContains(response, "<textarea")
+        self.assertNotContains(response, "Решение")
+        self.assertNotContains(response, "Проверить")
 
     def test_practice(self):
         response = self.client.get(reverse("school:practice"))
