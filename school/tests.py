@@ -6,9 +6,9 @@ from .content import LEVELS, LESSONS, TASKS
 
 class ContentTests(TestCase):
     def test_counts(self):
-        self.assertEqual(len(LEVELS), 8)
-        self.assertEqual(len(LESSONS), 31)
-        self.assertEqual(len(TASKS), 93)
+        self.assertEqual(len(LEVELS), 10)
+        self.assertEqual(len(LESSONS), 39)
+        self.assertEqual(len(TASKS), 117)
 
     def test_content_is_filled(self):
         for item in LESSONS:
@@ -35,6 +35,7 @@ class PageTests(TestCase):
         cases = [
             ("school:react", "React: коротко и по делу", "React: основы"),
             ("school:next", "Next.js: коротко и по делу", "Next.js: App Router"),
+            ("school:sql", "SQL: коротко и по делу", "SQL: основы"),
         ]
         for url_name, heading, module_title in cases:
             response = self.client.get(reverse(url_name))
@@ -62,7 +63,7 @@ class PageTests(TestCase):
         response = self.client.get(reverse("school:practice"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Все задачи")
-        self.assertContains(response, "93")
+        self.assertContains(response, "117")
 
     def test_unknown_lesson(self):
         response = self.client.get(reverse("school:lesson", args=["no-such-lesson"]))

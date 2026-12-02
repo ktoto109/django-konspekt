@@ -7,7 +7,7 @@ Django-уроки лежат в Python-модулях, React/Next.js — в reac
 import json
 from pathlib import Path
 
-from . import module1, module2, module3, module4
+from . import module1, module2, module3, module4, sql_guide
 
 DJANGO_MODULES = [module1, module2, module3, module4]
 
@@ -47,6 +47,7 @@ for item in WEB_LEVELS:
 
 WEB_LEVELS = NORMALIZED_WEB_LEVELS
 LEVELS.extend(WEB_LEVELS)
+LEVELS.extend(sql_guide.LEVELS)
 
 TRACKS = [
     {
@@ -66,6 +67,12 @@ TRACKS = [
         "title": "Next.js",
         "heading": "Next.js: коротко и по делу",
         "description": "App Router, данные, Server Actions и деплой.",
+    },
+    {
+        "slug": "sql",
+        "title": "SQL",
+        "heading": "SQL: коротко и по делу",
+        "description": "Таблицы, SELECT, JOIN, агрегаты и изменения данных.",
     },
 ]
 

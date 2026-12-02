@@ -69,7 +69,7 @@ def quiz(question, options, answer, explain=""):
     return {"q": question, "options": list(options), "answer": answer, "explain": explain}
 
 
-def lesson(slug, title, summary, minutes, theory, tasks, quiz_list, icon=""):
+def lesson(slug, title, summary, minutes, theory, tasks, quiz_list=None, icon=""):
     return {
         "slug": slug,
         "title": title,
@@ -78,5 +78,5 @@ def lesson(slug, title, summary, minutes, theory, tasks, quiz_list, icon=""):
         "icon": icon,
         "theory": theory,
         "tasks": tasks,
-        "quiz": quiz_list,
+        "quiz": quiz_list or [],
     }

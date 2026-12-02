@@ -16,6 +16,7 @@
         <a href="{% url 'school:home' %}" class="{% if active_track == 'django' %}active{% endif %}">Django</a>
         <a href="{% url 'school:react' %}" class="{% if active_track == 'react' %}active{% endif %}">React</a>
         <a href="{% url 'school:next' %}" class="{% if active_track == 'next' %}active{% endif %}">Next.js</a>
+        <a href="{% url 'school:sql' %}" class="{% if active_track == 'sql' %}active{% endif %}">SQL</a>
         <a href="{% url 'school:practice' %}" class="{% if active_track == 'tasks' %}active{% endif %}">Задачи</a>
       </nav>
     </div>

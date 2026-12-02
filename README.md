@@ -1,6 +1,6 @@
-# Конспект — Django, React, Next.js
+# Конспект — Django, React, Next.js, SQL
 
-Один простой сайт для себя: короткие уроки по трём темам и задачи без ввода
+Один простой сайт для себя: короткие уроки по четырём темам и задачи без ввода
 ответа. Без регистрации, прогресса и базы данных для контента — всё лежит в
 файлах проекта.
 
@@ -9,13 +9,14 @@
 - **Django** — модели, ORM, формы, CBV и деплой;
 - **React** — компоненты, состояние, эффекты и контекст;
 - **Next.js** — App Router, данные, Server Actions и деплой;
+- **SQL** — SELECT, JOIN, агрегаты и изменение данных;
 - **Задачи** — общий список всех задач.
 
 ## Что есть
 
-- 8 модулей, 31 урок, 93 задачи.
+- 10 модулей, 39 уроков, 117 задач.
 - Теория с примерами и задачи: на странице только условие.
-- Три вкладки-темы и общий список задач.
+- Четыре вкладки-темы и общий список задач.
 - Адаптивная вёрстка, системные шрифты, без лишних зависимостей.
 
 ## Установка
@@ -68,6 +69,7 @@ powershell -ExecutionPolicy Bypass -File venv\Scripts\Activate.ps1
 - `/` — вкладка Django;
 - `/react/` — вкладка React;
 - `/next/` — вкладка Next.js;
+- `/sql/` — вкладка SQL;
 - `/practice/` — все задачи;
 - `/lesson/<slug>/` — страница урока.
 
@@ -77,6 +79,8 @@ Django-уроки лежат в `school/content/module1.py … module4.py`.
 
 React и Next.js — в `school/content/react_next.json`. Это массив модулей:
 уровень + уроки + блоки теории + задачи.
+
+SQL — в `school/content/sql_guide.py` (обычные Python-словари, как у Django).
 
 ```json
 {
@@ -119,7 +123,7 @@ python manage.py test
 ```
 djangoschool/            настройки проекта
 school/
-  content/               уроки: Django-модули + react_next.json
+  content/               уроки: Django-модули, react_next.json, sql_guide.py
   static/school/         CSS
   templates/school/      шаблоны
   render.py              рендер теории

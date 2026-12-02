@@ -11,6 +11,8 @@
         <a href="{% url 'school:react' %}">React</a>
       {% elif active_track == 'next' %}
         <a href="{% url 'school:next' %}">Next.js</a>
+      {% elif active_track == 'sql' %}
+        <a href="{% url 'school:sql' %}">SQL</a>
       {% else %}
         <a href="{% url 'school:home' %}">Django</a>
       {% endif %}
