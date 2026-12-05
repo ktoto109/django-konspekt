@@ -130,6 +130,26 @@ def tasks_for(lesson):
     return result
 
 
+def quizzes_for(lesson):
+    """Вопросы «Проверь себя» с готовым текстом правильного ответа."""
+    result = []
+    for question in lesson.get("quiz", []):
+        options = list(question.get("options", []))
+        answer_index = question.get("answer")
+        answer = ""
+        if isinstance(answer_index, int) and 0 <= answer_index < len(options):
+            answer = options[answer_index]
+        result.append(
+            {
+                "q": question.get("q", ""),
+                "options": options,
+                "answer": answer,
+                "explain": question.get("explain", ""),
+            }
+        )
+    return result
+
+
 TASKS = []
 for _item in LESSONS:
     for _task in tasks_for(_item["lesson"]):

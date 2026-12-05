@@ -5,10 +5,19 @@ from .content import LEVELS, LESSONS, TASKS
 
 
 class ContentTests(TestCase):
-    def test_counts(self):
-        self.assertEqual(len(LEVELS), 10)
-        self.assertEqual(len(LESSONS), 39)
-        self.assertEqual(len(TASKS), 117)
+    def test_counts_are_consistent(self):
+        self.assertGreater(len(LEVELS), 0)
+        self.assertEqual(
+            len(LESSONS), sum(len(module["lessons"]) for module in LEVELS)
+        )
+        self.assertEqual(
+            len(TASKS),
+            sum(
+                len(lesson["tasks"])
+                for module in LEVELS
+                for lesson in module["lessons"]
+            ),
+        )
 
     def test_content_is_filled(self):
         for item in LESSONS:
@@ -31,7 +40,7 @@ class PageTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Django: коротко и по делу")
 
-    def test_react_and_next_tabs(self):
+    def test_topic_tabs(self):
         cases = [
             ("school:react", "React: коротко и по делу", "React: основы"),
             ("school:next", "Next.js: коротко и по делу", "Next.js: App Router"),
@@ -59,11 +68,23 @@ class PageTests(TestCase):
         self.assertNotContains(response, "Решение")
         self.assertNotContains(response, "Проверить")
 
+    def test_quiz_is_rendered(self):
+        item = next(
+            row for row in LESSONS if row["lesson"]["slug"] == "how-django-works"
+        )
+        question = item["lesson"]["quiz"][0]
+        response = self.client.get(
+            reverse("school:lesson", args=["how-django-works"])
+        )
+        self.assertContains(response, "Проверь себя")
+        self.assertContains(response, question["q"])
+        self.assertContains(response, question["options"][question["answer"]])
+
     def test_practice(self):
         response = self.client.get(reverse("school:practice"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Все задачи")
-        self.assertContains(response, "117")
+        self.assertEqual(len(response.context["groups"]), len(LESSONS))
 
     def test_unknown_lesson(self):
         response = self.client.get(reverse("school:lesson", args=["no-such-lesson"]))

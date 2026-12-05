@@ -8,6 +8,7 @@ from .content import (
     get_lesson,
     get_track,
     modules_for_track,
+    quizzes_for,
     tasks_for,
     track_slug_for_level,
     track_stats,
@@ -54,15 +55,21 @@ def lesson_detail(request, slug):
     lesson = item["lesson"]
     body, toc = render_theory(lesson["theory"])
     tasks = tasks_for(lesson)
+    quizzes = quizzes_for(lesson)
 
     track_lessons = [
         row for row in LESSONS if row["level"]["track"] == level["track"]
     ]
     index = next(
-        i
-        for i, row in enumerate(track_lessons)
-        if row["lesson"]["slug"] == slug
+        (
+            i
+            for i, row in enumerate(track_lessons)
+            if row["lesson"]["slug"] == slug
+        ),
+        None,
     )
+    if index is None:
+        raise Http404("Урок не найден в разделе")
     previous_item = track_lessons[index - 1] if index > 0 else None
     next_item = track_lessons[index + 1] if index + 1 < len(track_lessons) else None
 
@@ -75,6 +82,7 @@ def lesson_detail(request, slug):
             "body": body,
             "toc": toc,
             "tasks": tasks,
+            "quizzes": quizzes,
             "previous_item": previous_item,
             "next_item": next_item,
             "active_track": track_slug_for_level(level),

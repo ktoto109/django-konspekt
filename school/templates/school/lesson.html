@@ -53,6 +53,32 @@
       {% endfor %}
     </section>
 
+    {% if quizzes %}
+      <section class="quizzes" id="quiz">
+        <h2>Проверь себя</h2>
+        <p class="tasks-lead">Небольшие вопросы по уроку. Откройте вопрос, чтобы увидеть варианты и ответ.</p>
+
+        {% for quiz in quizzes %}
+          <details class="quiz-item">
+            <summary>{{ quiz.q }}</summary>
+            {% if quiz.options %}
+              <ol class="quiz-options">
+                {% for option in quiz.options %}
+                  <li{% if option == quiz.answer %} class="correct"{% endif %}>{{ option }}</li>
+                {% endfor %}
+              </ol>
+            {% endif %}
+            {% if quiz.answer %}
+              <p class="quiz-answer">Ответ: {{ quiz.answer }}</p>
+            {% endif %}
+            {% if quiz.explain %}
+              <p class="quiz-explain">{{ quiz.explain }}</p>
+            {% endif %}
+          </details>
+        {% endfor %}
+      </section>
+    {% endif %}
+
     <nav class="pager">
       {% if previous_item %}
         <a href="{% url 'school:lesson' previous_item.lesson.slug %}">

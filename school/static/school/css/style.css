@@ -358,6 +358,49 @@ blockquote cite { display: block; margin-top: 6px; font-size: 12px; font-style: 
 
 .task-prompt { margin-bottom: 0; color: #3f4742; font-size: 14.5px; }
 
+/* ---------- Проверь себя ---------- */
+
+.quizzes {
+  margin-top: 48px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.quizzes h2 { margin-top: 0; }
+
+.quiz-item {
+  margin-top: 10px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+}
+.quiz-item[open] { padding-bottom: 14px; }
+.quiz-item summary {
+  padding: 12px 0;
+  cursor: pointer;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.quiz-item summary:hover { color: var(--accent); }
+.quiz-options {
+  margin: 0 0 10px;
+  padding-left: 22px;
+  color: var(--text-soft);
+  font-size: 14px;
+}
+.quiz-options li { margin-bottom: 3px; }
+.quiz-options li.correct { color: var(--accent); font-weight: 600; }
+.quiz-answer {
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 13.5px;
+}
+.quiz-explain {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
 /* ---------- Страница задач ---------- */
 
 .page-head { padding-bottom: 26px; border-bottom: 1px solid var(--line); }
