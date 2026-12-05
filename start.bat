@@ -7,6 +7,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0start.ps1" %*
 
 if errorlevel 1 (
     echo.
-    echo Скрипт завершился с ошибкой.
+    echo Script failed. See messages above.
     pause
 )
